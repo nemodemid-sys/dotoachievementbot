@@ -11,7 +11,7 @@ small{display:block;color:#b9a8d8}h3{margin:14px 0 4px}
 </style></head><body><nav></nav><main></main>
 <script>
 const tg=window.Telegram&&Telegram.WebApp;tg&&tg.expand();
-const tabs={best:"Кем идти",souv:"Сувениры",hero:"Победы",ach:"Ачивки"};
+const tabs={best:"Кем идти",souv:"Сувениры",hero:"Победы"};
 let D,tab="best",q="",S={souv:[],hero:[],ach:[]};
 try{S=Object.assign(S,JSON.parse(localStorage.balagan||"{}"))}catch(e){}
 const nav=document.querySelector("nav"),main=document.querySelector("main");
@@ -19,7 +19,6 @@ const pool=h=>Object.keys(D.souvenirs).filter(s=>D.souvenirs[s].some(x=>x===h||x
 const box=(k,n,sub="")=>`<label><input type="checkbox" data-k="${k}" value="${n}" ${S[k].includes(n)?"checked":""}>${k==="souv"&&D.img&&D.img[n]?`<img src="${D.img[n]}" width="40" height="40">`:""}<span>${n}<small>${sub}</small></span></label>`;
 function list(){
  const f=n=>n.toLowerCase().includes(q.toLowerCase());
- if(tab==="ach")return D.achievements.map(a=>box("ach",a)).join("");
  if(tab==="hero")return `<p>Побед: ${S.hero.length} из ${D.heroes.length}</p>`+D.heroes.filter(f).map(h=>box("hero",h)).join("");
  if(tab==="souv"){const all=Object.keys(D.souvenirs);return `<p>Собрано: ${S.souv.length} из ${all.length} в базе (в игре 184)</p>`+all.filter(n=>f(n)||f(D.souvenirs[n].join())).map(n=>box("souv",n,D.souvenirs[n][0]==="*"?"Все герои":D.souvenirs[n].join(", ")+(D.desc&&D.desc[n]?"<br>"+D.desc[n]:""))).join("")}
  return D.heroes.map(h=>{const m=pool(h).filter(s=>!S.souv.includes(s)),p=D.pools&&D.pools[h];const c=p?p.reduce((t,g,i)=>t+g.filter(s=>m.includes(s)).length/(g.length||1),0):0;return{h,m,c}}).sort((a,b)=>b.c-a.c||b.m.length-a.m.length||S.hero.includes(a.h)-S.hero.includes(b.h)).filter(x=>f(x.h))
@@ -27,7 +26,7 @@ function list(){
 }
 function draw(){
  nav.innerHTML=Object.entries(tabs).map(([k,v])=>`<button data-t="${k}" class="${k===tab?"on":""}">${v}</button>`).join("");
- main.innerHTML=(tab==="ach"?"":`<input type="search" placeholder="Поиск">`)+`<div id="l">${list()}</div>`;
+ main.innerHTML=`<input type="search" placeholder="Поиск"><div id="l">${list()}</div>`;
  const i=main.querySelector("[type=search]");if(i){i.value=q;i.oninput=()=>{q=i.value;document.getElementById("l").innerHTML=list()}}
 }
 nav.onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;q="";draw()}};

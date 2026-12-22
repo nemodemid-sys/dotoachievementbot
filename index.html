@@ -1,0 +1,36 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Балаган безумия</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body{margin:0;padding:12px;background:#1d1430;color:#f3e9d2;font:16px/1.4 system-ui,sans-serif}
+nav{display:flex;gap:6px;position:sticky;top:0;background:#1d1430;padding:6px 0}
+button,input{font:inherit;color:inherit;background:#32244f;border:1px solid #6b548f;border-radius:6px;padding:8px}
+nav button{flex:1;padding:8px 2px}button.on{background:#e6b450;color:#1d1430}
+input[type=search]{width:100%;box-sizing:border-box;margin:8px 0}
+label{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #3a2b58}
+small{display:block;color:#b9a8d8}h3{margin:14px 0 4px}
+</style></head><body><nav></nav><main></main>
+<script>
+const tg=window.Telegram&&Telegram.WebApp;tg&&tg.expand();
+const tabs={best:"Кем идти",souv:"Сувениры",hero:"Победы",ach:"Ачивки"};
+let D,tab="best",q="",S={souv:[],hero:[],ach:[]};
+try{S=Object.assign(S,JSON.parse(localStorage.balagan||"{}"))}catch(e){}
+const nav=document.querySelector("nav"),main=document.querySelector("main");
+const pool=h=>Object.keys(D.souvenirs).filter(s=>D.souvenirs[s].some(x=>x===h||x==="*"));
+const box=(k,n,sub="")=>`<label><input type="checkbox" data-k="${k}" value="${n}" ${S[k].includes(n)?"checked":""}><span>${n}<small>${sub}</small></span></label>`;
+function list(){
+ const f=n=>n.toLowerCase().includes(q.toLowerCase());
+ if(tab==="ach")return D.achievements.map(a=>box("ach",a)).join("");
+ if(tab==="hero")return `<p>Побед: ${S.hero.length} из ${D.heroes.length}</p>`+D.heroes.filter(f).map(h=>box("hero",h)).join("");
+ if(tab==="souv"){const all=Object.keys(D.souvenirs);return `<p>Собрано: ${S.souv.length} из ${all.length} в базе (в игре 184)</p>`+all.filter(n=>f(n)||f(D.souvenirs[n].join())).map(n=>box("souv",n,D.souvenirs[n][0]==="*"?"Все герои":D.souvenirs[n].join(", "))).join("")}
+ return D.heroes.map(h=>({h,m:pool(h).filter(s=>!S.souv.includes(s))})).sort((a,b)=>b.m.length-a.m.length||S.hero.includes(a.h)-S.hero.includes(b.h)).filter(x=>f(x.h))
+  .map(x=>`<h3>${x.h}: не хватает ${x.m.length}${S.hero.includes(x.h)?"":" · ещё нет победы"}</h3><small>${x.m.join(", ")||"всё собрано"}</small>`).join("");
+}
+function draw(){
+ nav.innerHTML=Object.entries(tabs).map(([k,v])=>`<button data-t="${k}" class="${k===tab?"on":""}">${v}</button>`).join("");
+ main.innerHTML=(tab==="ach"?"":`<input type="search" placeholder="Поиск">`)+`<div id="l">${list()}</div>`;
+ const i=main.querySelector("[type=search]");if(i){i.value=q;i.oninput=()=>{q=i.value;document.getElementById("l").innerHTML=list()}}
+}
+nav.onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;q="";draw()}};
+main.onchange=e=>{const c=e.target,k=c.dataset.k;if(!k)return;S[k]=c.checked?[...S[k],c.value]:S[k].filter(n=>n!==c.value);try{localStorage.balagan=JSON.stringify(S)}catch(e){}document.getElementById("l").innerHTML=list()};
+fetch("data.json").then(r=>r.json()).then(d=>{D=d;draw()}).catch(()=>main.textContent="Не удалось загрузить data.json");
+</script></body></html>

@@ -16,14 +16,14 @@ let D,tab="best",q="",S={souv:[],hero:[],ach:[]};
 try{S=Object.assign(S,JSON.parse(localStorage.balagan||"{}"))}catch(e){}
 const nav=document.querySelector("nav"),main=document.querySelector("main");
 const pool=h=>Object.keys(D.souvenirs).filter(s=>D.souvenirs[s].some(x=>x===h||x==="*"));
-const box=(k,n,sub="")=>`<label><input type="checkbox" data-k="${k}" value="${n}" ${S[k].includes(n)?"checked":""}><span>${n}<small>${sub}</small></span></label>`;
+const box=(k,n,sub="")=>`<label><input type="checkbox" data-k="${k}" value="${n}" ${S[k].includes(n)?"checked":""}>${k==="souv"&&D.img&&D.img[n]?`<img src="${D.img[n]}" width="40" height="40">`:""}<span>${n}<small>${sub}</small></span></label>`;
 function list(){
  const f=n=>n.toLowerCase().includes(q.toLowerCase());
  if(tab==="ach")return D.achievements.map(a=>box("ach",a)).join("");
  if(tab==="hero")return `<p>Побед: ${S.hero.length} из ${D.heroes.length}</p>`+D.heroes.filter(f).map(h=>box("hero",h)).join("");
- if(tab==="souv"){const all=Object.keys(D.souvenirs);return `<p>Собрано: ${S.souv.length} из ${all.length} в базе (в игре 184)</p>`+all.filter(n=>f(n)||f(D.souvenirs[n].join())).map(n=>box("souv",n,D.souvenirs[n][0]==="*"?"Все герои":D.souvenirs[n].join(", "))).join("")}
- return D.heroes.map(h=>({h,m:pool(h).filter(s=>!S.souv.includes(s))})).sort((a,b)=>b.m.length-a.m.length||S.hero.includes(a.h)-S.hero.includes(b.h)).filter(x=>f(x.h))
-  .map(x=>`<h3>${x.h}: не хватает ${x.m.length}${S.hero.includes(x.h)?"":" · ещё нет победы"}</h3><small>${x.m.join(", ")||"всё собрано"}</small>`).join("");
+ if(tab==="souv"){const all=Object.keys(D.souvenirs);return `<p>Собрано: ${S.souv.length} из ${all.length} в базе (в игре 184)</p>`+all.filter(n=>f(n)||f(D.souvenirs[n].join())).map(n=>box("souv",n,D.souvenirs[n][0]==="*"?"Все герои":D.souvenirs[n].join(", ")+(D.desc&&D.desc[n]?"<br>"+D.desc[n]:""))).join("")}
+ return D.heroes.map(h=>{const m=pool(h).filter(s=>!S.souv.includes(s)),p=D.pools&&D.pools[h];const c=p?p.reduce((t,g,i)=>t+g.filter(s=>m.includes(s)).length/(g.length||1),0):0;return{h,m,c}}).sort((a,b)=>b.c-a.c||b.m.length-a.m.length||S.hero.includes(a.h)-S.hero.includes(b.h)).filter(x=>f(x.h))
+  .map(x=>`<h3>${x.h}: не хватает ${x.m.length}${S.hero.includes(x.h)?"":" · ещё нет победы"}</h3><small>${D.pools?`Новых на входном призе в среднем: ${x.c.toFixed(2)}. `:""}${x.m.join(", ")||"всё собрано"}</small>`).join("");
 }
 function draw(){
  nav.innerHTML=Object.entries(tabs).map(([k,v])=>`<button data-t="${k}" class="${k===tab?"on":""}">${v}</button>`).join("");
